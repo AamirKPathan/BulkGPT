@@ -1,0 +1,113 @@
+Chrome Web Store (CWS) Preparation Checklist — BulkGPT
+
+Purpose
+--
+This file lists everything you must prepare and change in the repository so BulkGPT can be published to the Chrome Web Store and meet best-practice / policy expectations (including guidance from the referenced How To Ship guide).
+
+Overview / Immediate high-level requirements
+--
+- Use Manifest V3 (already used).
+- Remove or avoid loading remote code at runtime. All JS/CSS/images/assets must be packaged inside the extension or served from a trusted URL you control and declared in the listing. (CWS forbids executing remotely hosted JS.)
+- Minimize permissions and set precise host permissions (don't use "<all_urls>").
+- Provide a clear privacy policy and support contact (email/website).
+- Provide store listing assets: icons, screenshots, promotional image(s), concise and long descriptions, and any required declarations for sensitive permissions.
+
+Code / repo changes you must make before submission
+--
+1) Remove runtime fetching of extension assets and remote CSS/JS
+   - Replace fetch() calls that load extension CSS or images at runtime (e.g. `fetch(chrome.runtime.getURL(...))` or `fetch(url)`) with local, packaged files or inline data-URIs.
+   - In practice: embed `bulkgpt-theme.css` in the extension directory (already added) and ensure you do NOT fetch remote CSS over the network at runtime. If you must use third-party fonts/CDNs, prefer bundling webfont files or using approved URLs and document them in the listing.
+   - For images: convert `icons/Frame_2.webp` and `icons/Frame_4.webp` to data-URIs inside `content-script.js` (or set `img.src` to `chrome.runtime.getURL('icons/...')` only if the runtime URL is allowed by page CSP — safer: inline the base64 data-URI into the script to avoid CSP restrictions).
+
+2) Remove any dynamic eval/remote-code execution
+   - No eval(), new Function(), or remotely fetched JS that will be executed. CWS policy rejects extensions that execute remote code.
+
+3) Reduce and justify permissions
+   - Replace `"<all_urls>"` in `host_permissions` with the explicit sites you need to support (e.g., `https://chat.openai.com/*`) OR request host permissions programmatically using `chrome.permissions.request` only when the user triggers functionality for a given site.
+   - Keep other API permissions minimal (for example, remove `scripting` if not strictly necessary, or keep but justify in your listing why it's required).
+   - Add an in-extension UI explaining why each permission is needed (this helps reviewers).
+
+4) Bundle assets & avoid CSP issues
+   - Put all CSS and image assets under the extension folder (already in `icons/` and `bulkgpt-theme.css`). Prefer data-URIs for critical icons that must appear in-page to avoid page CSP blocking `chrome-extension://` urls.
+   - Ensure `manifest.json` references all packaged icons in `icons` and `action.default_icon`.
+
+5) Privacy & Data Handling
+   - Create a privacy policy page (privacy.html) and host it somewhere public (GitHub Pages is fine) or include a local HTML file and supply a privacy policy URL on the store listing.
+   - In the privacy policy state clearly: what data (if any) you collect, why, where it is stored, who can access it, and how a user can delete it.
+   - If you do not collect user data, declare that explicitly.
+   - If your extension interacts with a user's content (reads/deletes chats), explain that the action is user-initiated and nothing is uploaded to your servers.
+
+6) Provide support contact and website
+   - Add `homepage_url` and `support_email` or include contact info in the store listing. Use an email or contact form users can reach if the extension removes content accidentally.
+
+7) Prepare store listing text and assets
+   - Short description (one line), long description (detailed features & instructions), at least one screenshot of the extension in action, promo graphics, and a 128x128 icon.
+   - Recommended: screenshots that show the in-page panel expanded and collapsed, and the selection UI overlaid on the target chat site.
+   - Provide a short usage guide: where to click, how selection works, and how deletions are confirmed.
+
+8) Declare sensitive permissions in the listing
+   - If you request host or content permissions (e.g., access to a website's DOM), you'll be required to declare the use-case and possibly submit a video demonstrating the user flow. Prepare a short screencast showing the user selecting then bulk-deleting chats and confirming the action.
+
+9) Tests & QA
+   - Test on the exact sites you intend to support and document test cases. Ensure the extension doesn't break site UX or violate site TOS.
+   - Verify the panel persists, the minimize/expand flows work, and deletion actions require explicit user confirmation.
+
+Packaging & submission steps
+--
+1) Final repo cleanup
+   - Remove development-only code and console.log messages where appropriate.
+   - Ensure the repo contains only necessary files for the extension root (manifest.json, content script, background.js, icons, css, README, license, privacy policy if local).
+
+2) Create a ZIP package
+   - In Chrome: open chrome://extensions -> Pack extension OR simply create a ZIP of the extension folder (do not include node_modules or unrelated workspace files).
+
+3) Developer Dashboard
+   - Create a Chrome Web Store developer account (pay the one-time registration fee if not already done).
+   - Upload the ZIP, fill in the store listing fields (name, short/long descriptions, icons, screenshots, category, contact email, privacy policy URL, homepage URL).
+   - Explain permission usage in the Permissions section, attach the screencast if requested.
+
+4) Respond to review queries
+   - Reviewers may ask you to demonstrate the user flow or provide privacy details. Keep a short screencast ready and host the privacy policy publicly.
+
+Store policy & guidance notes (important)
+--
+- Do not modify or bypass other site security features. Bulk deletion must be user-initiated and not covert or automatic.
+- Avoid collecting or transmitting chat content from users to third parties. If you must, obtain explicit consent and describe storage/retention in the privacy policy.
+- Do not attempt to impersonate or brand as another service (e.g., do not use OpenAI logos unless you have permission).
+- If your extension targets a website with a strict TOS (like an online service), double-check that your extension is permitted. Some sites disallow automated bulk actions.
+
+Specific code changes I recommend you implement now (priority)
+--
+1) Inline icons as data-URIs in `content-script.js` for the two images that must appear in-page (collapsed and expanded). This removes CSP/runtime fetch failures. I can do this for you if you want — I will need the binary images converted to base64 and will embed them as constants (two lines) and use them in place of loadImageDataUrl for the in-page logo.
+
+2) Remove `fetch(bulkgpt-theme.css)` runtime path; instead append `<link rel="stylesheet" href="bulkgpt-theme.css">` in the head or include the CSS inline in the content script as a string appended to a style tag (both are acceptable if the file is packaged). Prefer inline style node appended from the packaged string to avoid host CSP issues.
+
+3) Replace `"<all_urls>"` with an explicit list of host patterns or change to request host permissions on demand and document the behavior in listing.
+
+4) Add a `privacy_policy.md` file and host it (e.g., GitHub Pages) and include the URL in the store listing.
+
+Checklist for submission (final pre-flight)
+--
+- [ ] All external runtime fetches removed or justified and documented.
+- [ ] Icons and images packaged and/or embedded as data-URIs for in-page UI.
+- [ ] Manifest uses only the permissions needed; `host_permissions` are specific to target sites.
+- [ ] Privacy Policy written and hosted; Privacy Policy URL ready.
+- [ ] Support contact (email) ready and included in listing.
+- [ ] Store listing text (short & long descriptions) prepared.
+- [ ] Screenshots and promotional images prepared showing real UI on target site.
+- [ ] Screencast demonstrating the user flow (Select → Confirm Delete) prepared.
+- [ ] Code tested on all target sites and console shows no CSP/resource errors.
+- [ ] README and brief usage instructions included in the repo.
+
+Notes & next steps I can take for you
+--
+- I can inline the two webp images as base64 data-URIs in `content-script.js` now (this will almost certainly fix the visible logo issue). If you want that, tell me to proceed and I'll embed them.
+- I can also inline `bulkgpt-theme.css` into `content-script.js` to eliminate the fetch and CSP problems.
+- I can produce the store listing text, short description (<=132 chars), long description, and prepare 3 screenshots and a short screencast script you can record.
+
+References
+--
+- Chrome Web Store Developer Dashboard documentation — read this carefully to verify asset sizes and required fields.
+- How to Ship (the guide you linked) — follow its product-shipping checklist for release readiness.
+
+End of checklist

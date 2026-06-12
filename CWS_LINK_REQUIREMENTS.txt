@@ -1,0 +1,70 @@
+How To Ship — key requirements mapped to BulkGPT (summary)
+
+This file extracts and maps the important "How To Ship" / "How to ship" style requirements (product shipping checklist) to this Chrome extension. Use this as an actionable checklist aligned with the guide you linked.
+
+1) Product clarity & single sentence
+  - Requirement: Have a clear one-sentence description of what the project does and who it's for.
+  - BulkGPT: "BulkGPT enables selecting and deleting multiple chat threads on supported web chat UIs from a single in-page panel."
+
+2) Demo & screenshots
+  - Requirement: Provide a working demo, screenshots, short screencast showing core flow.
+  - BulkGPT: Prepare 3 screenshots (expanded panel, collapsed can, selection active) and a 30-60s screencast that shows Select→Delete flow. Host demo pages or include instructions for local dev run.
+
+3) Installation & running instructions
+  - Requirement: Simple, reproducible installation steps in README.
+  - BulkGPT: README must contain extension install (Load unpacked), quick usage, and how to test on the target site(s).
+
+4) Minimal reproduction & tests
+  - Requirement: Provide minimal reproducible example and tests / QA steps.
+  - BulkGPT: Document test steps for each supported host (e.g., ChatGPT) and include a checklist to verify selection, delete confirmation, and persistence of the panel.
+
+5) Onboarding & UX polish
+  - Requirement: Ship with basic onboarding, clear affordances, and UX that guides first time users.
+  - BulkGPT: Add a short in-panel tooltip/first-run message explaining how Select and Delete work, and confirm destructive actions.
+
+6) Error handling & edge cases
+  - Requirement: Graceful error messages and known limitations documented.
+  - BulkGPT: Detect if selectors fail and show a message "Site not supported — configure selector". Avoid silent failures.
+
+7) Permissions & privacy
+  - Requirement: Be explicit about permissions and data handling.
+  - BulkGPT: Provide a privacy policy URL, explain host permissions, and that no user content leaves the browser.
+
+8) Packaging & release
+  - Requirement: Create a clean, versioned release with changelog and packaged artifacts.
+  - BulkGPT: Prepare a release ZIP, include CHANGELOG.md, tag version and include release notes describing changes and permission rationales.
+
+9) Assets & marketing
+  - Requirement: Prepare screenshots, icons, short description, marketing copy.
+  - BulkGPT: Provide 128x128 icon, screenshots, short description (<=132 chars) and long description (~1-3 paragraphs).
+
+10) Accessibility & robustness
+  - Requirement: Basic accessibility considerations and keyboard support where relevant.
+  - BulkGPT: Ensure the panel controls are reachable by keyboard (tab order) and provide visible focus states.
+
+11) Legal / licensing
+  - Requirement: Include LICENSE and attribution for third-party components.
+  - BulkGPT: Add an open-source license file (e.g., MIT) and list any third-party assets (fonts, icons), including licenses.
+
+12) Observability & support
+  - Requirement: Provide error reporting and a support contact.
+  - BulkGPT: Add support email in store listing, include brief instructions in repo for reporting bugs, and consider adding optional logs (local only) for debugging.
+
+13) Post-launch plan
+  - Requirement: Plan for quick fixes, responding to user reports, and iterative improvements.
+  - BulkGPT: Prepare a short maintenance/monitoring plan and keep the repo issues open for bug reports.
+
+Mapping to CWS checklist (concise)
+  - One-line product summary -> store short description
+  - Demo/screencast -> support review and store listing
+  - README + install steps -> repo README & store instructions
+  - Privacy policy + contact -> store listing fields
+  - Packaged assets + no remote exec -> manifest & packaged files
+  - Tests and screenshots -> reviewer evidence if requested
+
+If you want, I can (pick any/all):
+  - Generate the short & long store descriptions now.
+  - Create the screencast script & recommended capture settings.
+  - Inline the images as base64 to fix the logo loading problem (CSP-proof).
+
+End of summary

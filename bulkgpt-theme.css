@@ -1,0 +1,149 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import url('https://fonts.googleapis.com/css2?family=Viga&display=swap');
+
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant luduvo (&:is(.luduvo *));
+@custom-variant cosmic (&:is(.cosmic *));
+@custom-variant cloud (&:is(.cloud *));
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.5s;
+    animation-timing-function: ease-in-out;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    animation-name: fade-out;
+}
+
+::view-transition-new(root) {
+    animation-name: fade-in;
+}
+
+::view-transition-group(root) {
+    animation-timing-function: ease-in-out;
+}
+
+@keyframes shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    15% {
+        transform: translateX(-6px);
+    }
+    30% {
+        transform: translateX(6px);
+    }
+    45% {
+        transform: translateX(-5px);
+    }
+    60% {
+        transform: translateX(5px);
+    }
+    75% {
+        transform: translateX(-3px);
+    }
+    90% {
+        transform: translateX(3px);
+    }
+}
+
+@keyframes fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes tab-icon-bounce {
+    0% {
+        transform: translateY(0) scale(1);
+    }
+    35% {
+        transform: translateY(-3px) scale(1.08);
+    }
+    65% {
+        transform: translateY(1px) scale(0.98);
+    }
+    100% {
+        transform: translateY(0) scale(1);
+    }
+}
+
+::-webkit-scrollbar {
+    display: none;
+}
+
+html.text-shadows-enabled,
+html.text-shadows-enabled * {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* theme variables and components (truncated for extension use) */
+:root {
+    --radius-base: 1rem;
+    --radius-scale: 1;
+    --radius: calc(var(--radius-base) * var(--radius-scale));
+
+    --background: #f6f4ef;
+    --background-rgb: 246, 244, 239;
+    --foreground: #1c1c1c;
+
+    --card: #ffffff;
+    --card-foreground: #1c1c1c;
+
+    --popover: #f6f4ef;
+    --popover-foreground: #1c1c1c;
+
+    --primary: #e8b85c;
+    --primary-foreground: #ffffff;
+
+    --accent: #f7e4c8;
+    --accent-foreground: #1c1c1c;
+
+    --border: rgba(210, 180, 120, 0.22);
+    --input: #f4e6cd;
+    --ring: #e8b85c;
+
+    --destructive: #d91a47;
+    --destructive-foreground: #ffffff;
+
+    --radius: 1.25rem;
+    --font-mono: IBM Plex Mono, ui-monospace, monospace;
+
+    --shadow-color: #d8b070;
+    --shadow-opacity: 0.10;
+    --shadow-blur: 18px;
+}
+
+.dark {
+  --background: #1a1210;
+  --background-rgb: 26, 18, 16;
+  --foreground: #fff8f2;
+  --card: #130e0c;
+  --card-foreground: #fff8f2;
+  --primary: #FFD57B;
+  --ring: #FFD57B;
+}
+
+/* smaller utility for the panel to follow theme */
+#bulkgpt-panel { background: var(--card); color: var(--card-foreground); }
+#bulkgpt-panel .bulkgpt-title .logo { background: linear-gradient(135deg,var(--primary),#4cc9f0); }
+#bulkgpt-panel .bulkgpt-footer .btn { background: var(--destructive); }
+
+/* end of theme file */
